@@ -84,5 +84,5 @@ async def test_netns_run(parent_iface: str) -> None:
     # servers see the endpoint's own address: IP for TCP, vendor MAC for layer 2
     assert observed.get("10.99.0.20|modbus:read_holding_registers", 0) > 5, observed
     assert observed.get(f"{hmi_mac}|profinet_dcp:identify", 0) >= 2, observed
-    assert observed.get(f"{hmi_mac}|goose:publish", 0) > 20, observed
+    assert observed.get(f"{hmi_mac}|goose:heartbeat", 0) > 20, observed
     runtime.cleanup_all()
