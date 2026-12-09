@@ -1,6 +1,6 @@
 [project]
 name = "otgen"
-version = "0.1.0"
+version = "0.1.1"
 description = "OT Traffic Generator - distributed OT/ICS traffic generation and network policy verification"
 readme = "README.md"
 requires-python = ">=3.12"
