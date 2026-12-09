@@ -1,0 +1,41 @@
+# otgen controller stack. On the appliance this runs inside the VM, invisible to the user.
+#   docker compose -f deploy/compose/controller.yml up -d
+# Open https://<host>:8443 and finish the setup wizard. No variables are required.
+services:
+  controller:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.controller
+    image: otgen/controller:latest
+    restart: unless-stopped
+    network_mode: host # needs host networking for mDNS discovery and the syslog receiver
+    environment:
+      OTGEN_DATABASE_URL: postgresql+asyncpg://otgen:otgen@127.0.0.1:5432/otgen
+      OTGEN_PORT: "8443"
+      OTGEN_TLS: "1"
+    volumes:
+      - otgen-data:/var/lib/otgen
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: otgen
+      POSTGRES_PASSWORD: otgen
+      POSTGRES_DB: otgen
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - otgen-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otgen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  otgen-data:
+  otgen-pg:

@@ -1,0 +1,36 @@
+# Example virtual lab: a FortiGate between a Cell segment and an Operations segment, each served by an
+# otgen node. Build the agent image first (deploy/docker/Dockerfile.agent -> otgen/agent:latest) and provide
+# a FortiGate VM image for vrnetlab (licensing permitting). Then: containerlab deploy -t this-file.
+name: otgen-fortigate-demo
+
+topology:
+  nodes:
+    controller:
+      kind: linux
+      image: otgen/controller:latest
+      network-mode: host
+
+    fortigate:
+      kind: fortinet_fortigate
+      image: vrnetlab/vr-fortigate:7.4.0 # provide your own licensed image
+      # Configure policy1 (OT-Cell-to-Ops) to allow Modbus read and block Modbus write for the OT-DPI test.
+
+    node-cell:
+      kind: linux
+      image: otgen/agent:latest
+      env:
+        OTGEN_CONTROLLER_URL: https://controller:8443
+        OTGEN_RUNTIME: netns
+      cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+
+    node-ops:
+      kind: linux
+      image: otgen/agent:latest
+      env:
+        OTGEN_CONTROLLER_URL: https://controller:8443
+        OTGEN_RUNTIME: netns
+      cap-add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+
+  links:
+    - endpoints: ["node-cell:eth1", "fortigate:eth1"] # Cell segment -> FortiGate port1
+    - endpoints: ["node-ops:eth1", "fortigate:eth2"] # Operations segment -> FortiGate port2

@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build output
+dist/
+build/
+web/dist/
+web/node_modules/
+web/*.tsbuildinfo
+# built web UI copied into the package for appliance/wheel builds (see deploy/appliance)
+src/otgen/controller/static/
+
+# Appliance images and runtime data
+*.qcow2
+*.vmdk
+*.iso
+*.pcap
+*.pcapng
+data/
+otgen-data/
+
+# Local tooling and previews
+.preview/
+.playwright-mcp/
+.claude/
+.vscode/
+.idea/
+*.log
+.env
+.env.*

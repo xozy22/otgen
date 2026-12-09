@@ -1,0 +1,23 @@
+# otgen node agent for a Docker host. The agent finds the controller via mDNS, or set OTGEN_CONTROLLER_URL.
+#   OTGEN_CONTROLLER_URL=https://10.0.0.5:8443 docker compose -f deploy/compose/node.yml up -d
+services:
+  agent:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.agent
+    image: otgen/agent:latest
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN # create macvlan/VLAN interfaces and network namespaces
+      - NET_RAW # raw sockets for ICMP, discovery sniffing, L2 protocols
+      - SYS_ADMIN # enter network namespaces
+    environment:
+      OTGEN_CONTROLLER_URL: ${OTGEN_CONTROLLER_URL:-}
+      OTGEN_RUNTIME: netns
+    volumes:
+      - otgen-agent:/var/lib/otgen-agent
+      - /var/run/netns:/var/run/netns:shared
+
+volumes:
+  otgen-agent:
