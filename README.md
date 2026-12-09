@@ -62,6 +62,18 @@ tunnels, and then checks whether the infrastructure behaves as intended - with t
 | ![Device library](docs/images/library.png) | ![Topology](docs/images/topology.png) |
 | **Library** - 40+ device profiles from many vendors | **Topology** - the live infrastructure map |
 
+## Install on Proxmox VE
+
+Run this in the shell of your Proxmox host (as root):
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/xozy22/otgen/main/deploy/proxmox/install.sh)"
+```
+
+A guided installer asks for storage, bridges, VM IDs and the controller address, then creates the controller VM and a
+node template (5-20 minutes). Open the web UI it shows, finish the setup wizard, and add nodes with
+*Nodes - Add node*. Details, requirements and unattended installation: [docs/INSTALL_PROXMOX.md](docs/INSTALL_PROXMOX.md).
+
 ## Quick start (development)
 
 ```bash
@@ -73,12 +85,11 @@ uv run otgen-agent serve --controller http://localhost:8443   # a local dev node
 
 Then open the URL, finish setup, adopt the node, create a scenario from a template and press Start.
 
-## Deployment (Proxmox / KVM, the reference platform)
+## Other deployments
 
-Build or import the controller and node appliances (see [deploy/appliance](deploy/appliance)), start the controller
-VM and open the URL it prints. New nodes are added from the web UI (*Nodes - Add node*): a one-line command for the
-Proxmox shell, or a qcow2/VMDK download with a seed image for other hypervisors. Docker Compose is available too
-([deploy/compose](deploy/compose)).
+Besides the Proxmox installer, [deploy/appliance](deploy/appliance) builds portable qcow2 appliances (Packer) or the
+VMs from your workstation over SSH, and [deploy/compose](deploy/compose) runs the controller with Docker Compose. Nodes
+for other hypervisors are downloaded from the web UI (*Nodes - Add node*: qcow2 or VMDK plus a small setup image).
 
 The [user guide](docs/USER_GUIDE.md) walks through setup, networks, scenarios, runs, the Fortinet integration, the
 certificate and the AI assistant. The [architecture diagram](docs/diagrams/otgen-lab.html) shows a reference lab and

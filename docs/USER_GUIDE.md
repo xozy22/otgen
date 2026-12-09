@@ -5,6 +5,9 @@ Proxmox import, see [deploy/appliance](../deploy/appliance/README.md)).
 
 ## 1. First start
 
+On Proxmox VE, the guided installer creates the controller VM and a node template with one command in the Proxmox
+shell - see [INSTALL_PROXMOX.md](INSTALL_PROXMOX.md). Then:
+
 1. Start the controller VM. Its console shows `Open https://<ip>:8443 to finish setup`.
 2. The browser warns about the certificate: it comes from the controller's own CA, which your computer does not know
    yet. Compare the CA fingerprint shown on the VM console, then continue. To get rid of the warning for good, import

@@ -4,7 +4,13 @@ Two VMs on Proxmox: the **otgen-controller** and an **otgen-node** template that
 Both are the official Debian 13 cloud image plus otgen (Python 3.13), the QEMU guest agent and cloud-init.
 They need no configuration file — everything else is done in the web UI.
 
-## Recommended: build directly on your Proxmox host (verified on PVE 9.1)
+## Easiest: the guided installer
+
+Run `deploy/proxmox/install.sh` in the Proxmox shell - see [docs/INSTALL_PROXMOX.md](../../docs/INSTALL_PROXMOX.md).
+It does what is described below without a workstation, SSH keys or a local build. The rest of this page is for
+building from a source checkout.
+
+## From a source checkout: build on your Proxmox host over SSH (verified on PVE 9.1)
 
 From your workstation, with an SSH key for `root@<proxmox>` and the wheel built (`uv build --wheel`, web UI copied
 to `src/otgen/controller/static`):

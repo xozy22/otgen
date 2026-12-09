@@ -1,0 +1,58 @@
+name: Release
+
+# Push a tag like v0.1.1 (matching the version in pyproject.toml): this builds the wheel with the web UI inside and
+# attaches it to the GitHub release of that tag (created if it does not exist yet). The Proxmox installer
+# (deploy/proxmox/install.sh) downloads exactly this wheel.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v4
+
+      - name: Version must match the tag
+        run: |
+          version=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "pyproject.toml has $version, tag is $GITHUB_REF_NAME"; exit 1; }
+
+      - name: Build the web UI
+        working-directory: web
+        run: pnpm install --frozen-lockfile && pnpm build
+
+      - name: Build the wheel (with the web UI)
+        run: |
+          rm -rf src/otgen/controller/static && cp -r web/dist src/otgen/controller/static
+          uv build --wheel --out-dir dist
+          python3 - <<'EOF'
+          import glob, zipfile
+          wheel = glob.glob("dist/otgen-*.whl")[0]
+          names = zipfile.ZipFile(wheel).namelist()
+          assert "otgen/controller/static/index.html" in names, "web UI missing in the wheel"
+          print(wheel, len(names), "files")
+          EOF
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.whl --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.whl --title "otgen ${GITHUB_REF_NAME#v}" --generate-notes
+          fi
