@@ -17,6 +17,9 @@ jobs:
         run: uv run ruff check src tests
       - name: Type check
         run: uv run mypy src/otgen/core src/otgen/controller || true
+      # simulated devices listen on their standard ports (Modbus 502, HTTP 80, ...) as a normal user
+      - name: Allow binding low ports
+        run: sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0
       - name: Tests
         run: uv run pytest -q
 
@@ -68,6 +71,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
       - run: uv sync --extra postgres
+      - run: sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0
       - name: Controller tests against PostgreSQL
         env:
           OTGEN_TEST_POSTGRES: postgresql+asyncpg://otgen:otgen@127.0.0.1:5432
